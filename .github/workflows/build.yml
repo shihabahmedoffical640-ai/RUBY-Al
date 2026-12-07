@@ -1,12 +1,9 @@
-name: Build RUBY APK V1.6
+name: Build RUBY APK V1.6 Fixed
 
 on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths:
-      - 'RUBY-AI-V1.6-Source.zip'
-      - '.github/workflows/build.yml'
 
 permissions:
   contents: read
@@ -33,11 +30,28 @@ jobs:
       - name: Extract RUBY V1.6
         run: unzip -q RUBY-AI-V1.6-Source.zip -d ruby
 
+      - name: Fix Call Control
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          root = Path('ruby/app/src/main/java/com/manforce/ruby')
+          p = root / 'SmartCommands.java'
+          s = p.read_text(encoding='utf-8')
+          s = s.replace('!t.isRinging()', '!ringing(c)')
+          s = s.replace('return t!=null&&t.isRinging();', 'android.telephony.TelephonyManager phone=c.getSystemService(android.telephony.TelephonyManager.class);return c.checkSelfPermission(android.Manifest.permission.READ_PHONE_STATE)==0&&phone!=null&&phone.getCallState()==android.telephony.TelephonyManager.CALL_STATE_RINGING;')
+          p.write_text(s, encoding='utf-8')
+          p = root / 'CallerAnnouncer.java'
+          s = p.read_text(encoding='utf-8')
+          s = s.replace('!tm.isRinging()', '!SmartCommands.ringing(c)')
+          p.write_text(s, encoding='utf-8')
+          assert not any('.isRinging()' in p.read_text(encoding='utf-8') for p in root.glob('*.java'))
+          PY
+
       - name: Build APK
         run: gradle -p ruby assembleDebug --no-daemon
 
       - uses: actions/upload-artifact@v4
         with:
-          name: RUBY-APK-V1.6
+          name: RUBY-APK-V1.6-Fixed
           path: ruby/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
