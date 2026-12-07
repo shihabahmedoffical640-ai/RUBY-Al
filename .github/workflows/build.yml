@@ -1,9 +1,15 @@
-name: Build RUBY APK V1.3
+name: Build RUBY APK V1.5
 
 on:
   workflow_dispatch:
   push:
     branches: [main]
+    paths:
+      - 'RUBY-AI-V1.5-Source.zip'
+      - '.github/workflows/build.yml'
+
+permissions:
+  contents: read
 
 jobs:
   build:
@@ -25,14 +31,14 @@ jobs:
         with:
           gradle-version: '8.9'
 
-      - name: Extract RUBY V1.3
-        run: unzip -q RUBY-AI-V1.3-Source.zip -d ruby
+      - name: Extract RUBY V1.5
+        run: unzip -q RUBY-AI-V1.5-Source.zip -d ruby
 
       - name: Build APK
         run: gradle -p ruby assembleDebug --no-daemon
 
       - uses: actions/upload-artifact@v4
         with:
-          name: RUBY-APK-V1.3
+          name: RUBY-APK-V1.5
           path: ruby/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
