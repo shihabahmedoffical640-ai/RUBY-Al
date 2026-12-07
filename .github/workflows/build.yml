@@ -21,7 +21,7 @@ jobs:
       - uses: actions/setup-java@v5
         with:
           distribution: temurin
-          java-version: '17'
+          java-version: '21'
 
       - uses: android-actions/setup-android@v4
         with:
@@ -33,6 +33,9 @@ jobs:
 
       - name: Extract RUBY V1.5
         run: unzip -q RUBY-AI-V1.5-Source.zip -d ruby
+
+      - name: Check Java Version
+        run: java -version
 
       - name: Build APK
         run: gradle -p ruby assembleDebug --no-daemon
