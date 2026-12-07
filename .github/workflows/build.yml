@@ -1,4 +1,4 @@
-name: Build RUBY APK V1.1
+name: Build RUBY APK V1.3
 
 on:
   workflow_dispatch:
@@ -8,6 +8,7 @@ on:
 jobs:
   build:
     runs-on: ubuntu-24.04
+
     steps:
       - uses: actions/checkout@v4
 
@@ -24,24 +25,14 @@ jobs:
         with:
           gradle-version: '8.9'
 
-      - run: unzip -q RUBY-AI-Baby-Source.zip -d ruby
+      - name: Extract RUBY V1.3
+        run: unzip -q RUBY-AI-V1.3-Source.zip -d ruby
 
-      - name: Update RUBY Diagnostics
-        run: |
-          python3 - <<'PY'
-          from pathlib import Path
-          p = next(Path('ruby').rglob('MainActivity.java'))
-          s = p.read_text(encoding='utf-8')
-          old = 'say("AI সংযোগ ব্যর্থ। API key, model, ইন্টারনেট ও ব্যবহারের সীমা পরীক্ষা করুন।")'
-          new = 'say("AI Error: " + (e.getMessage()!=null && e.getMessage().matches("HTTP [0-9]{3}") ? e.getMessage() : e.getClass().getSimpleName()))'
-          assert old in s
-          p.write_text(s.replace(old,new).replace("V1.0","V1.1"),encoding='utf-8')
-          PY
-
-      - run: gradle -p ruby assembleDebug --no-daemon
+      - name: Build APK
+        run: gradle -p ruby assembleDebug --no-daemon
 
       - uses: actions/upload-artifact@v4
         with:
-          name: RUBY-APK-V1.1
+          name: RUBY-APK-V1.3
           path: ruby/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
