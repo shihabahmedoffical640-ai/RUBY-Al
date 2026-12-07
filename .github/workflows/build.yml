@@ -1,9 +1,12 @@
-name: Build RUBY APK V1.6 Fixed
+name: Build RUBY APK V1.6.2
 
 on:
   workflow_dispatch:
   push:
     branches: [main]
+    paths:
+      - 'RUBY-AI-V1.6.2-Source.zip'
+      - '.github/workflows/build.yml'
 
 permissions:
   contents: read
@@ -13,45 +16,22 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
-
       - uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: '21'
-
       - uses: android-actions/setup-android@v4
         with:
           packages: 'platform-tools platforms;android-35 build-tools;35.0.0'
-
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
-
-      - name: Extract RUBY V1.6
-        run: unzip -q RUBY-AI-V1.6-Source.zip -d ruby
-
-      - name: Fix Call Control
-        run: |
-          python3 - <<'PY'
-          from pathlib import Path
-          root = Path('ruby/app/src/main/java/com/manforce/ruby')
-          p = root / 'SmartCommands.java'
-          s = p.read_text(encoding='utf-8')
-          s = s.replace('!t.isRinging()', '!ringing(c)')
-          s = s.replace('return t!=null&&t.isRinging();', 'android.telephony.TelephonyManager phone=c.getSystemService(android.telephony.TelephonyManager.class);return c.checkSelfPermission(android.Manifest.permission.READ_PHONE_STATE)==0&&phone!=null&&phone.getCallState()==android.telephony.TelephonyManager.CALL_STATE_RINGING;')
-          p.write_text(s, encoding='utf-8')
-          p = root / 'CallerAnnouncer.java'
-          s = p.read_text(encoding='utf-8')
-          s = s.replace('!tm.isRinging()', '!SmartCommands.ringing(c)')
-          p.write_text(s, encoding='utf-8')
-          assert not any('.isRinging()' in p.read_text(encoding='utf-8') for p in root.glob('*.java'))
-          PY
-
+      - name: Extract RUBY V1.6.2
+        run: unzip -q RUBY-AI-V1.6.2-Source.zip -d ruby
       - name: Build APK
         run: gradle -p ruby assembleDebug --no-daemon
-
       - uses: actions/upload-artifact@v4
         with:
-          name: RUBY-APK-V1.6-Fixed
+          name: RUBY-APK-V1.6.2
           path: ruby/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
