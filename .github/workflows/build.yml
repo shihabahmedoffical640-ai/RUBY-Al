@@ -1,11 +1,11 @@
-name: Build RUBY APK V1.5
+name: Build RUBY APK V1.6
 
 on:
   workflow_dispatch:
   push:
     branches: [main]
     paths:
-      - 'RUBY-AI-V1.5-Source.zip'
+      - 'RUBY-AI-V1.6-Source.zip'
       - '.github/workflows/build.yml'
 
 permissions:
@@ -14,7 +14,6 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-24.04
-
     steps:
       - uses: actions/checkout@v4
 
@@ -31,17 +30,14 @@ jobs:
         with:
           gradle-version: '8.9'
 
-      - name: Extract RUBY V1.5
-        run: unzip -q RUBY-AI-V1.5-Source.zip -d ruby
-
-      - name: Check Java Version
-        run: java -version
+      - name: Extract RUBY V1.6
+        run: unzip -q RUBY-AI-V1.6-Source.zip -d ruby
 
       - name: Build APK
         run: gradle -p ruby assembleDebug --no-daemon
 
       - uses: actions/upload-artifact@v4
         with:
-          name: RUBY-APK-V1.5
+          name: RUBY-APK-V1.6
           path: ruby/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
