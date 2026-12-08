@@ -1,11 +1,11 @@
-name: Build RUBY APK V2.0 Fixed
+name: Build RUBY APK V3.0
 
 on:
   workflow_dispatch:
   push:
     branches: [main]
     paths:
-      - 'RUBY-AI-V2.0-Source.zip'
+      - 'RUBY-AI-V3.0-Source.zip'
       - '.github/workflows/build.yml'
 
 permissions:
@@ -26,28 +26,23 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
-      - name: Extract RUBY V2.0
-        run: unzip -q RUBY-AI-V2.0-Source.zip -d ruby
-      - name: Fix startup music compilation
-        run: |
-          python3 - <<'PYFIX'
-          from pathlib import Path
-          p = Path('ruby/app/src/main/java/com/manforce/ruby/MainActivity.java')
-          s = p.read_text(encoding='utf-8')
-          old = 'private final Runnable startupPlay=()->{if(foreground&&!destroyed&&startupPending&&!busy&&!listening){startupPending=false;startup.play();}}; private boolean music=false,foreground=false,continuous=false,listening=false,permissionPending=false,quiet=false;'
-          new = 'private boolean music=false,foreground=false,continuous=false,listening=false,permissionPending=false,quiet=false; private final Runnable startupPlay=()->{if(foreground&&!destroyed&&startupPending&&!busy&&!listening){startupPending=false;startup.play();}};'
-          assert s.count(old) == 1, 'Expected V2.0 startup code not found'
-          p.write_text(s.replace(old, new), encoding='utf-8')
-          PYFIX
+      - name: Extract RUBY V3.0
+        run: unzip -q RUBY-AI-V3.0-Source.zip -d ruby
       - name: Test local command engine
         run: |
           mkdir -p /tmp/ruby-tests
           javac -encoding UTF-8 -d /tmp/ruby-tests ruby/app/src/main/java/com/manforce/ruby/CommandEngine.java ruby/tests/com/manforce/ruby/EngineTest.java
           java -cp /tmp/ruby-tests com.manforce.ruby.EngineTest
+          javac -encoding UTF-8 -d /tmp/ruby-tests ruby/app/src/main/java/com/manforce/ruby/VoiceSessionRules.java ruby/tests/com/manforce/ruby/VoiceSessionTest.java
+          java -cp /tmp/ruby-tests com.manforce.ruby.VoiceSessionTest
+          javac -encoding UTF-8 -d /tmp/ruby-tests ruby/app/src/main/java/com/manforce/ruby/AutomationRules.java ruby/tests/com/manforce/ruby/AutomationTest.java
+          java -cp /tmp/ruby-tests com.manforce.ruby.AutomationTest
+          javac -encoding UTF-8 -d /tmp/ruby-tests ruby/app/src/main/java/com/manforce/ruby/LiveProfile.java ruby/tests/com/manforce/ruby/LiveProfileTest.java
+          java -cp /tmp/ruby-tests com.manforce.ruby.LiveProfileTest
       - name: Build APK
         run: gradle -p ruby assembleDebug --no-daemon
       - uses: actions/upload-artifact@v4
         with:
-          name: RUBY-APK-V2.0-Fixed
+          name: RUBY-APK-V3.0
           path: ruby/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
